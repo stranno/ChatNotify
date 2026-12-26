@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>ChatNotify</title>
+  <link rel="stylesheet" href="options.css">
+</head>
+<body>
+  <main>
+    <header>
+      <h1>ChatNotify <small>0.1.0</small></h1>
+      <p>Telegram notifications for completed ChatGPT responses.</p>
+    </header>
+    <form id="settings">
+      <section>
+        <h2>Telegram</h2>
+        <label for="token">Bot token</label>
+        <div class="token-row">
+          <input id="token" type="password" autocomplete="off" spellcheck="false"
+                 placeholder="123456789:…">
+          <button type="button" id="toggle-token" class="secondary" aria-pressed="false">Show</button>
+        </div>
+        <label for="chat-id">Chat ID</label>
+        <input id="chat-id" type="text" autocomplete="off" spellcheck="false"
+               placeholder="123456789 or -100…">
+        <p class="hint">Use the same credentials as your bot's GitHub Actions notifications.
+          For a private chat, use its exact ID without adding a -100 prefix.</p>
+      </section>
+      <section>
+        <h2>Notifications</h2>
+        <label class="check"><input id="enabled" type="checkbox"> Enable notifications</label>
+        <label for="min-seconds">Minimum response time (seconds)</label>
+        <input id="min-seconds" type="number" min="0" max="86400" step="1" required>
+        <label class="check"><input id="unattended" type="checkbox"> Notify only when ChatGPT is not focused</label>
+        <label class="check"><input id="include-title" type="checkbox"> Include conversation title</label>
+        <label class="check"><input id="include-link" type="checkbox"> Include direct conversation link</label>
+        <p class="hint">The response text is never sent. ChatGPT must remain open in a browser tab.</p>
+      </section>
+      <div class="actions">
+        <button id="save" type="submit">Save settings</button>
+        <button id="test" type="button" class="secondary">Save &amp; send test</button>
+      </div>
+      <p id="feedback" aria-live="polite" role="status"></p>
+    </form>
+    <section class="status">
+      <h2>Last Telegram request</h2>
+      <p id="last-status">No request yet.</p>
+    </section>
+  </main>
+  <script src="options.js"></script>
+</body>
+</html>

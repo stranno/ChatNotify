@@ -1,0 +1,129 @@
+"use strict";
+const { test } = require("node:test");
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const path = require("node:path");
+const vm = require("node:vm");
+const core = require("../core.js");
+const source = fs.readFileSync(path.join(__dirname, "../content.js"), "utf8");
+
+function harness() {
+  let now = 0;
+  let nextTimer = 0;
+  let observerCallback;
+  let stop = null;
+  let assistantId = "reply-1";
+  const timers = new Map(), events = {}, sent = [];
+  class Element {
+    constructor({ hidden = false, type = "stop" } = {}) {
+      this.hidden = hidden;
+      this.isConnected = true;
+      this.type = type;
+    }
+    closest(selector) {
+      if (selector.startsWith("[hidden]")) return this.hidden ? this : null;
+      if (selector === "[data-message-id]") return this.type === "assistant" ? this : null;
+      return this.type === "stop" ? this : null;
+    }
+    getClientRects() { return this.hidden ? [] : [{}]; }
+    getAttribute(name) { return name === "data-message-id" && this.type === "assistant" ? assistantId : null; }
+  }
+  const document = {
+    title: "Test conversation",
+    hidden: true,
+    documentElement: {},
+    hasFocus: () => false,
+    querySelectorAll(selector) {
+      if (selector.includes("stop-button")) return stop ? [stop] : [];
+      if (selector.includes("data-message-author-role")) return [new Element({ type: "assistant" })];
+      throw new Error("Unexpected selector " + selector);
+    },
+    addEventListener(name, fn) { events[name] = fn; }
+  };
+  const location = { href: "https://chatgpt.com/c/abc" };
+  const window = { addEventListener() {} };
+  const chrome = { runtime: { sendMessage: async message => { sent.push(message); } } };
+  const fakeCore = { ...core, createTracker: () => core.createTracker({ makeId: () => "run-1" }) };
+  vm.runInNewContext(source, {
+    ChatNotifyCore: fakeCore, document, location, window, chrome, Element,
+    Date: { now: () => now },
+    MutationObserver: class {
+      constructor(fn) { observerCallback = fn; }
+      observe() {}
+    },
+    getComputedStyle: () => ({ display: "block", visibility: "visible" }),
+    setTimeout(fn, delay) {
+      const id = ++nextTimer;
+      timers.set(id, { fn, at: now + delay });
+      return id;
+    },
+    clearTimeout(id) { timers.delete(id); }
+  });
+
+  function advance(ms) {
+    const target = now + ms;
+    while (true) {
+      const next = [...timers.entries()].sort((a, b) => a[1].at - b[1].at)[0];
+      if (!next || next[1].at > target) break;
+      const [id, timer] = next;
+      timers.delete(id);
+      now = timer.at;
+      timer.fn();
+    }
+    now = target;
+  }
+  function changeStop(value, hidden = false) {
+    stop = value ? new Element({ hidden }) : null;
+    observerCallback([]);
+    advance(100);
+  }
+  return {
+    sent, advance, changeStop, location,
+    cancel() { events.click({ target: stop }); },
+    mutate() { observerCallback([]); advance(100); },
+    setAssistant(id) { assistantId = id; }
+  };
+}
+
+test("DOM stop button changes generate a single completion message after grace", () => {
+  const h = harness();
+  h.changeStop(true);
+  h.advance(40000);
+  h.changeStop(false);
+  assert.equal(h.sent.length, 0);
+  h.advance(core.GRACE_MS);
+  assert.equal(h.sent.length, 1);
+  assert.equal(h.sent[0].type, "chatnotify.completed");
+  assert.equal(h.sent[0].event.durationMs, 40100);
+  assert.equal(h.sent[0].event.assistantId, "reply-1");
+  assert.equal(h.sent[0].event.unattended, true);
+  h.mutate();
+  h.advance(10000);
+  assert.equal(h.sent.length, 1);
+});
+
+test("hidden stop controls and explicit stop clicks do not emit notifications", () => {
+  const h = harness();
+  h.changeStop(true, true);
+  h.advance(40000);
+  h.changeStop(false);
+  h.advance(core.GRACE_MS);
+  assert.equal(h.sent.length, 0);
+  h.changeStop(true);
+  h.advance(40000);
+  h.cancel();
+  h.changeStop(false);
+  h.advance(core.GRACE_MS);
+  assert.equal(h.sent.length, 0);
+});
+
+test("navigating before the grace period expires prevents a stale notification", () => {
+  const h = harness();
+  h.changeStop(true);
+  h.advance(40000);
+  h.changeStop(false);
+  h.location.href = "https://chatgpt.com/c/other";
+  h.mutate();
+  h.advance(core.GRACE_MS);
+  assert.equal(h.sent.length, 0);
+});

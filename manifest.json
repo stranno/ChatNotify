@@ -1,0 +1,19 @@
+{
+  "manifest_version": 3,
+  "name": "ChatNotify",
+  "version": "0.1.0",
+  "description": "Get a Telegram notification when a ChatGPT response finishes.",
+  "minimum_chrome_version": "102",
+  "permissions": ["storage"],
+  "host_permissions": ["https://api.telegram.org/*"],
+  "background": { "service_worker": "background.js" },
+  "action": { "default_title": "ChatNotify — settings" },
+  "options_ui": { "page": "options.html", "open_in_tab": true },
+  "content_scripts": [
+    {
+      "matches": ["https://chatgpt.com/*"],
+      "js": ["core.js", "content.js"],
+      "run_at": "document_idle"
+    }
+  ]
+}

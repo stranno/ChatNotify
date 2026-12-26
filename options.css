@@ -1,0 +1,45 @@
+:root {
+  color-scheme: light dark;
+  font: 15px/1.5 system-ui, sans-serif;
+  --surface: #fff;
+  --canvas: #f4f6f8;
+  --border: #dce1e6;
+  --muted: #586574;
+  --ink: #17202c;
+  --accent: #006ca4;
+  --error: #a22029;
+  --success: #147045;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --surface: #202327; --canvas: #15171a; --border: #373b40;
+    --muted: #acb6c2; --ink: #e8edf2; --accent: #38a8dd;
+    --error: #ff949a; --success: #75d4a3;
+  }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--canvas); color: var(--ink); }
+main { width: min(100% - 32px, 620px); margin: 44px auto; }
+header { margin-bottom: 24px; }
+h1 { margin: 0; font-size: 30px; letter-spacing: -.04em; }
+h1 small { font-size: 12px; font-weight: normal; color: var(--muted); letter-spacing: 0; }
+header p { color: var(--muted); margin: 5px 0 0; }
+section { border: 1px solid var(--border); border-radius: 12px; padding: 21px; margin-bottom: 16px; background: var(--surface); }
+h2 { font-size: 16px; margin: 0 0 16px; }
+label { display: block; font-size: 14px; font-weight: 600; margin: 12px 0 5px; }
+input:not([type="checkbox"]) { font: inherit; color: inherit; border: 1px solid var(--border); padding: 9px 11px; border-radius: 7px; background: var(--canvas); width: 100%; }
+input[type="number"] { max-width: 130px; }
+input[type="checkbox"] { accent-color: var(--accent); width: 17px; height: 17px; margin: 0; flex: none; }
+.check { display: flex; align-items: center; gap: 9px; font-weight: 400; }
+.token-row { display: flex; gap: 8px; }
+.hint { color: var(--muted); font-size: 12px; margin: 12px 0 0; }
+button { font: inherit; font-weight: 600; background: #0079b8; color: white; border: 1px solid transparent; border-radius: 8px; padding: 9px 14px; cursor: pointer; white-space: nowrap; }
+button.secondary { color: var(--ink); background: var(--surface); border-color: var(--border); }
+button:disabled { opacity: .55; cursor: default; }
+button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.actions { display: flex; flex-wrap: wrap; gap: 8px; }
+#feedback { min-height: 23px; font-size: 13px; margin: 10px 0 18px; }
+[data-kind="error"] { color: var(--error); }
+[data-kind="success"] { color: var(--success); }
+.status p { font-size: 13px; margin: 0; overflow-wrap: anywhere; }
+@media (max-width: 420px) { main { margin: 24px auto; } section { padding: 16px; } }
