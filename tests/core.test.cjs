@@ -163,3 +163,19 @@ for (const [service, marker, status, style, link, label] of [
     assert.equal(hidden.text, heading + "\n\n⏱️ 2m 34s");
   });
 }
+
+test("local Codex links drop private suffixes and keep distinct conversation IDs", () => {
+  const local = "https://chatgpt.com/local/abc-123";
+  const route = core.parseRoute(local + "/?token=private#details");
+  assert.equal(route.link, local);
+  assert.equal(route.codex, true);
+  assert.notEqual(route.conversationId, core.parseRoute(url).conversationId);
+  assert.notEqual(route.conversationId, core.parseRoute("https://chatgpt.com/codex/tasks/abc-123").conversationId);
+  assert.equal(core.parseRoute(local + "/settings").link, "");
+  const t = tracker();
+  t.observe(snap(true, 0, { url: "https://chatgpt.com/" }));
+  t.observe(snap(false, 31000, { url: local }));
+  assert.equal(t.observe(snap(false, 34500, { url: local })).completion.durationMs, 31000);
+  t.observe(snap(true, 40000, { url: local }));
+  assert.deepEqual(t.observe(snap(false, 80000, { url: local + "2" })), {});
+});

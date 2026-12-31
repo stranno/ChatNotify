@@ -158,3 +158,27 @@ chrome.runtime.onMessage.addListener((message, sender, respond) => {
 chrome.action.onClicked.addListener(() => {
   chrome.runtime.openOptionsPage().catch(() => {});
 });
+
+// An extension update invalidates the old scripts in already open documents.
+// The manifest still handles future navigations and restored discarded tabs.
+chrome.runtime.onInstalled.addListener(async ({ reason }) => {
+  if (reason !== "update" && reason !== "install") return;
+  const [script] = chrome.runtime.getManifest().content_scripts;
+  try {
+    const tabs = await chrome.tabs.query({ url: script.matches });
+    await Promise.all(tabs.map(async tab => {
+      if (!Number.isInteger(tab.id) || tab.discarded || !core.parseRoute(tab.url)) return;
+      try {
+        await chrome.scripting.executeScript({
+          target: { tabId: tab.id },
+          files: script.js
+        });
+      } catch {
+        // The tab may have closed, navigated away or lost site access.
+        console.warn("ChatNotify could not reconnect a tab. Refresh it to resume alerts.");
+      }
+    }));
+  } catch {
+    console.warn("ChatNotify could not find open chats. Refresh them to resume alerts.");
+  }
+});

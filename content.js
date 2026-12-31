@@ -1,6 +1,9 @@
 (() => {
   "use strict";
 
+  // Declarative loading and update injection can race on a newly opened tab.
+  if (globalThis.chatNotifyObserver) return;
+  if (!globalThis.ChatNotifyCore.parseRoute(location.href)) return;
   const core = globalThis.ChatNotifyCore;
   // ChatGPT's stop control is the lifecycle signal, not streamed text or
   // a generic spinner. Test IDs come first; labels cover common fallbacks.
@@ -142,6 +145,7 @@
     attributes: true,
     attributeFilter: ["title", "data-is-streaming", "data-testid", "aria-label", "aria-hidden", "hidden", "class", "style"]
   });
+  globalThis.chatNotifyObserver = observer;
   document.addEventListener("visibilitychange", queueScan);
   window.addEventListener("focus", queueScan);
   window.addEventListener("blur", queueScan);

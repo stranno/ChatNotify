@@ -12,20 +12,22 @@
   &nbsp; · &nbsp; <a href="#troubleshooting">Troubleshooting</a>
 </p>
 
-Leave the conversation open in Chrome or Edge and switch to another tab. ChatNotify can send the title, elapsed time and a button that takes you back to the conversation. **Codex web support is experimental** and covers individual `chatgpt.com/codex/tasks/…` pages.
+Leave the conversation open in Chrome or Edge and switch to another tab. ChatNotify can send the title, elapsed time and a button that takes you back to the conversation. **Codex web support is experimental** and covers conversations at `chatgpt.com/local/…` and tasks at `chatgpt.com/codex/tasks/…`.
 
 🟢 **ChatGPT** uses a green button. 🔵 **Codex** uses a blue one. The chat title appears on its own line above the duration. Button colors depend on your Telegram client. For separate GitHub Actions alerts, see the [optional workflow example](./examples/telegram-actions.yml).
 
 ## Installation
 
-1. Download [ChatNotify-v0.2.2.zip](https://github.com/stranno/ChatNotify/releases/download/v0.2.2/ChatNotify-v0.2.2.zip) and extract it to a permanent folder.
+1. Download [ChatNotify-v0.2.3.zip](https://github.com/stranno/ChatNotify/releases/download/v0.2.3/ChatNotify-v0.2.3.zip) and extract it to a permanent folder.
 2. Open `chrome://extensions` or `edge://extensions` and enable **Developer mode**.
 3. Choose **Load unpacked** and select the folder containing `manifest.json`.
-4. Click ChatNotify in the extensions menu and set up Telegram. Refresh any open ChatGPT or Codex tabs.
+4. Click ChatNotify in the extensions menu and set up Telegram.
 
-**Updating from an earlier version?** Extract the new files into the same folder, click **Reload** on the extension card and refresh your tabs. Keeping the same folder helps preserve your settings.
+**Updating from an earlier version?** Extract the new files into the same folder and click **Reload** on the extension card. Keeping the same folder helps preserve your settings.
 
 Requires Chromium 102 or later with Manifest V3 support. The extension interface is in English. No server, OpenAI API key or build step is required.
+
+On installation or update, ChatNotify uses the `scripting` permission and access to `https://chatgpt.com/*` to reconnect open tabs without reloading the page. If the browser requests access to that site, allow it for detection to work. For a response already in progress, timing restarts at reconnection.
 
 ## Connect Telegram
 
@@ -53,7 +55,7 @@ For a quick check, set **Minimum response time** to `0`, leave the focus filter 
 | Symptom | What to check |
 | --- | --- |
 | Telegram says `chat not found` | Check the ID, bot membership, posting permissions and whether you sent `/start` to the correct bot. |
-| The test works but automatic alerts do not | Refresh the task tab after installation. Check the duration and focus filters. Reopen settings to see **Last Telegram request**. |
+| The test works but automatic alerts do not | If reconnection fails, refresh the affected tab. Check the duration and focus filters. Reopen settings to see **Last Telegram request**. |
 | The alert is early or late | Tool pauses can hide activity markers. Background tabs can also be throttled. Keep one tab per task to avoid duplicates when there is no new message ID. |
 | Delivery is unknown | Check Telegram before sending a test. ChatNotify avoids automatic retries because Telegram may have accepted the message. |
 

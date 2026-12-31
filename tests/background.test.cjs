@@ -10,8 +10,18 @@ const source = fs.readFileSync(path.join(__dirname, "../background.js"), "utf8")
 function harness(fetchReply = async () => ({ ok: true, status: 200, json: async () => ({ ok: true }) })) {
   const store = {};
   const requests = [];
-  let listener;
+  let listener, onInstalled;
+  const manifest = require("../manifest.json");
+  const injected = [], tabs = [];
   const chrome = {
+    tabs: { query: async ({ url }) => {
+      assert.deepEqual(url, ["https://chatgpt.com/*"]);
+      return tabs;
+    } },
+    scripting: { executeScript: async ({ target, files }) => {
+      injected.push({ id: target.tabId, files });
+      if (target.tabId === 7) throw new Error("Tab closed");
+    } },
     storage: { local: {
       setAccessLevel: async args => { store.accessLevel = args.accessLevel; },
       get: async key => ({ [key]: store[key] }),
@@ -20,6 +30,8 @@ function harness(fetchReply = async () => ({ ok: true, status: 200, json: async 
     action: { onClicked: { addListener() {} } },
     runtime: {
       id: "ext",
+      getManifest: () => manifest,
+      onInstalled: { addListener(fn) { onInstalled = fn; } },
       getURL: name => "chrome-extension://ext/" + name,
       onMessage: { addListener(fn) { listener = fn; } }
     }
@@ -36,7 +48,7 @@ function harness(fetchReply = async () => ({ ok: true, status: 200, json: async 
       if (!listener({ type: "chatnotify." + type, ...extra }, sender, resolve)) resolve(null);
     });
   }
-  return { send, options, tab, store, requests };
+  return { send, options, tab, store, requests, tabs, injected, onInstalled };
 }
 const config = { ...core.DEFAULTS, token: "123:FAKE_test", chatId: "42", minSeconds: 0 };
 const event = { url: "https://chatgpt.com/c/abc", runId: "one", assistantId: "reply-1", title: "Chat", durationMs: 60000 };
@@ -104,4 +116,19 @@ test("an unreadable success response is ambiguous and never retried", async () =
   assert.match(result.error, /Delivery is unknown/);
   assert.equal((await h.send("completed", { event }, h.tab)).duplicate, true);
   assert.equal(h.requests.length, 1);
+});
+
+test("install and update reconnect only eligible chats even if one tab closes", async () => {
+  const manifest = require("../manifest.json");
+  assert.ok(manifest.permissions.includes("scripting"));
+  assert.ok(manifest.host_permissions.includes("https://chatgpt.com/*"));
+  for (const reason of ["install", "update", "chrome_update"]) {
+    const h = harness();
+    h.tabs.push({ id: 7, url: h.tab.url }, { id: 8, url: "https://chatgpt.com/local/id" },
+      { id: 9, url: h.tab.url, discarded: true }, { id: 10, url: "https://example.com/" });
+    await h.onInstalled({ reason });
+    assert.deepEqual(h.injected, reason === "chrome_update" ? [] :
+      [7, 8].map(id => ({ id, files: ["core.js", "content.js"] })));
+    assert.equal(h.requests.length, 0);
+  }
 });

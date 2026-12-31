@@ -12,20 +12,22 @@
   &nbsp; · &nbsp; <a href="#solución-de-problemas">Solución de problemas</a>
 </p>
 
-Deja la conversación abierta en Chrome o Edge y cambia de pestaña. ChatNotify puede enviarte el título, la duración y un botón para volver a la conversación. **La compatibilidad con Codex web es experimental** y cubre las páginas individuales de tareas en `chatgpt.com/codex/tasks/…`.
+Deja la conversación abierta en Chrome o Edge y cambia de pestaña. ChatNotify puede enviarte el título, la duración y un botón para volver a la conversación. **La compatibilidad con Codex web es experimental** y cubre las conversaciones en `chatgpt.com/local/…` y las tareas en `chatgpt.com/codex/tasks/…`.
 
 🟢 **ChatGPT** lleva un botón verde y 🔵 **Codex**, uno azul. El nombre del chat aparece en una línea propia sobre la duración. El color de los botones depende del cliente de Telegram. Para los avisos independientes de GitHub Actions, consulta la [plantilla opcional](./examples/telegram-actions.yml).
 
 ## Instalación
 
-1. Descarga [ChatNotify-v0.2.2.zip](https://github.com/stranno/ChatNotify/releases/download/v0.2.2/ChatNotify-v0.2.2.zip) y descomprímelo en una carpeta permanente.
+1. Descarga [ChatNotify-v0.2.3.zip](https://github.com/stranno/ChatNotify/releases/download/v0.2.3/ChatNotify-v0.2.3.zip) y descomprímelo en una carpeta permanente.
 2. Abre `chrome://extensions` o `edge://extensions` y activa el **Modo de desarrollador**.
 3. Pulsa **Cargar descomprimida** y selecciona la carpeta que contiene `manifest.json`.
-4. Abre ChatNotify desde el menú de extensiones y configura Telegram. Recarga las pestañas de ChatGPT o Codex que ya estuvieran abiertas.
+4. Abre ChatNotify desde el menú de extensiones y configura Telegram.
 
-**¿Actualizas desde una versión anterior?** Descomprime los archivos nuevos en la misma carpeta, pulsa **Recargar** en la ficha de la extensión y actualiza las pestañas. Mantener la carpeta ayuda a conservar la configuración.
+**¿Actualizas desde una versión anterior?** Descomprime los archivos nuevos en la misma carpeta y pulsa **Recargar** en la ficha de la extensión. Mantener la carpeta ayuda a conservar la configuración.
 
 Necesitas Chromium 102 o posterior con soporte para Manifest V3. La interfaz de la extensión está en inglés. No necesitas servidor, clave de la API de OpenAI ni compilar el proyecto.
+
+Al instalar o actualizar la extensión, ChatNotify usa el permiso `scripting` y el acceso a `https://chatgpt.com/*` para volver a activar el detector en las pestañas abiertas sin recargar la página. Si el navegador solicita permiso para ese sitio, concédelo para que funcione la detección. Si una respuesta ya estaba en curso, la duración se vuelve a contar desde la reconexión.
 
 ## Configurar Telegram
 
@@ -53,7 +55,7 @@ Para hacer una prueba rápida, pon **Minimum response time** en `0`, deja desact
 | Síntoma | Qué comprobar |
 | --- | --- |
 | Telegram devuelve `chat not found` | Revisa el identificador, la pertenencia del bot al chat, sus permisos y si enviaste `/start` al bot correcto. |
-| La prueba llega, pero los avisos automáticos no | Recarga la pestaña de la tarea tras la instalación. Revisa la duración mínima y el filtro de enfoque. Abre de nuevo los ajustes y consulta **Last Telegram request**. |
+| La prueba llega, pero los avisos automáticos no | Si la reconexión falla, recarga la pestaña afectada. Revisa la duración mínima y el filtro de enfoque. Abre de nuevo los ajustes y consulta **Last Telegram request**. |
 | El aviso se adelanta o se retrasa | Las pausas entre herramientas pueden ocultar los indicadores. El navegador también puede ralentizar las pestañas en segundo plano. Mantén una sola pestaña por tarea para evitar duplicados cuando no haya un identificador de mensaje nuevo. |
 | El estado de entrega es incierto | Consulta Telegram antes de enviar una prueba. ChatNotify evita los reintentos automáticos porque Telegram podría haber aceptado el mensaje. |
 

@@ -47,11 +47,12 @@ function harness() {
   const window = { addEventListener() {} };
   const chrome = { runtime: { sendMessage: async message => { sent.push(message); } } };
   const fakeCore = { ...core, createTracker: () => core.createTracker({ makeId: () => "run-1" }) };
-  vm.runInNewContext(source, {
+  let observers = 0;
+  const context = vm.createContext({
     ChatNotifyCore: fakeCore, document, location, window, chrome, Element,
     Date: { now: () => now },
     MutationObserver: class {
-      constructor(fn) { observerCallback = fn; }
+      constructor(fn) { observers++; observerCallback = fn; }
       observe() {}
     },
     getComputedStyle: () => ({ display: "block", visibility: "visible" }),
@@ -62,6 +63,9 @@ function harness() {
     },
     clearTimeout(id) { timers.delete(id); }
   });
+
+  const inject = () => vm.runInContext(source, context);
+  inject();
 
   function advance(ms) {
     const target = now + ms;
@@ -81,7 +85,7 @@ function harness() {
     advance(100);
   }
   return {
-    sent, advance, changeStop, location,
+    sent, advance, changeStop, location, inject, get observers() { return observers; },
     cancel() { events.click({ target: stop }); },
     mutate() { observerCallback([]); advance(100); },
     task(label) {
@@ -176,4 +180,21 @@ test("text-only task controls are scoped to individual Codex tasks", () => {
   }
   assert.equal(h.sent.length, 1);
   assert.equal(h.sent[0].event.url, "https://chatgpt.com/codex/tasks/t1");
+});
+
+test("reinjection during a local Codex turn keeps one observer and one alert", () => {
+  const h = harness();
+  h.location.href = "https://chatgpt.com/local/a-b";
+  h.changeStop(true);
+  h.advance(35000);
+  h.inject();
+  assert.equal(h.observers, 1);
+  h.changeStop(false);
+  h.advance(core.GRACE_MS);
+  assert.equal(h.sent.length, 1);
+  assert.equal(h.sent[0].event.durationMs, 35100);
+  const payload = core.buildTelegramPayload(core.DEFAULTS, h.sent[0].event);
+  assert.match(payload.text, /^🔵 Codex · Task completed\n\nTest conversation/);
+  assert.deepEqual(payload.reply_markup.inline_keyboard[0][0],
+    { text: "Open conversation", style: "primary", url: h.location.href });
 });

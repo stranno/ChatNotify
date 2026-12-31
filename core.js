@@ -21,7 +21,9 @@
       if (url.origin !== "https://chatgpt.com") return null;
       const path = url.pathname.replace(/\/+$/, "") || "/";
       const task = /^\/codex\/tasks\/([A-Za-z0-9_-]+)$/.exec(path);
-      if (task) return { path, conversationId: "codex:" + task[1], link: url.origin + path, task: true };
+      if (task) return { path, conversationId: "codex:" + task[1], link: url.origin + path, task: true, codex: true };
+      const local = /^\/local\/([A-Za-z0-9_-]+)$/.exec(path);
+      if (local) return { path, conversationId: "local:" + local[1], link: url.origin + path, codex: true };
       // Includes ordinary conversations and conversations inside GPTs/projects.
       const match = /(?:^|\/)c\/([A-Za-z0-9_-]+)$/.exec(path);
       return {
@@ -74,7 +76,7 @@
     const route = parseRoute(notification.url);
     const [marker, service, status] = test
       ? ["✅", "ChatNotify", "Test successful"]
-      : route?.task
+      : route?.codex
         ? ["🔵", "Codex", "Task completed"]
         : ["🟢", "ChatGPT", "Response completed"];
     const prefix = marker + " ";
@@ -95,7 +97,7 @@
     if (!test && config.includeLink && route?.link) {
       body.reply_markup = { inline_keyboard: [[{
         text: route.task ? "Open task" : "Open conversation",
-        style: route.task ? "primary" : "success",
+        style: route.codex ? "primary" : "success",
         url: route.link
       }]] };
     }
@@ -161,7 +163,9 @@
         const sameConversation = previousRoute.conversationId &&
           previousRoute.conversationId === route.conversationId;
         const assignedConversation = !previousRoute.conversationId && route.conversationId &&
-          (route.task ? previousRoute.path === "/codex" : !previousRoute.path.startsWith("/codex"));
+          (route.task ? previousRoute.path === "/codex" :
+            route.codex ? ["/", "/local", "/codex"].includes(previousRoute.path) :
+              !previousRoute.path.startsWith("/codex"));
         if (!sameConversation && !assignedConversation) reset();
       }
       previousRoute = route;
