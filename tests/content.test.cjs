@@ -88,6 +88,7 @@ function harness() {
 test("DOM stop button changes generate a single completion message after grace", () => {
   const h = harness();
   h.changeStop(true);
+  h.setAssistant("reply-2");
   h.advance(40000);
   h.changeStop(false);
   assert.equal(h.sent.length, 0);
@@ -95,7 +96,7 @@ test("DOM stop button changes generate a single completion message after grace",
   assert.equal(h.sent.length, 1);
   assert.equal(h.sent[0].type, "chatnotify.completed");
   assert.equal(h.sent[0].event.durationMs, 40100);
-  assert.equal(h.sent[0].event.assistantId, "reply-1");
+  assert.equal(h.sent[0].event.assistantId, "reply-2");
   assert.equal(h.sent[0].event.unattended, true);
   h.mutate();
   h.advance(10000);
@@ -126,4 +127,14 @@ test("navigating before the grace period expires prevents a stale notification",
   h.mutate();
   h.advance(core.GRACE_MS);
   assert.equal(h.sent.length, 0);
+});
+
+test("an unchanged assistant ID cannot suppress the next agent turn", () => {
+  const h = harness();
+  h.changeStop(true);
+  h.advance(40000);
+  h.changeStop(false);
+  h.advance(core.GRACE_MS);
+  assert.equal(h.sent[0].event.assistantId, "");
+  assert.equal(core.dedupeKey(h.sent[0].event), "run:run-1");
 });

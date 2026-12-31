@@ -158,7 +158,10 @@
         return {};
       }
       if (active) {
-        if (!run) run = { runId: makeId(), startedAt: now, endedAt: null };
+        if (!run) {
+          run = { runId: makeId(), startedAt: now, endedAt: null,
+            previousId: snapshot.previousId || "" };
+        }
         run.endedAt = null;
         return {};
       }
@@ -166,9 +169,12 @@
       if (run.endedAt === null) run.endedAt = now;
       const wakeAt = run.endedAt + graceMs;
       if (now < wakeAt) return { wakeAt };
+      // Some agent turns leave the previous message mounted throughout.
+      // An unchanged ID belongs to that earlier turn, so use run-level dedupe.
+      const id = snapshot.assistantId;
       const completion = {
         runId: run.runId,
-        assistantId: snapshot.assistantId || "",
+        assistantId: id && id !== run.previousId ? id : "",
         durationMs: Math.max(0, run.endedAt - run.startedAt),
         url,
         title: cleanTitle(snapshot.title),

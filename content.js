@@ -67,12 +67,13 @@
   function scan() {
     const now = Date.now();
     const active = Boolean(activeStopControl());
-    // The getter is evaluated only when the tracker finalizes a run.
+    // Only inspect message IDs at turn boundaries.
     const snapshot = {
       active, now,
       url: location.href,
       title: document.title,
       unattended: document.hidden || !document.hasFocus(),
+      get previousId() { return latestAssistantId(); },
       get assistantId() { return latestAssistantId(); }
     };
     const result = tracker.observe(snapshot);
