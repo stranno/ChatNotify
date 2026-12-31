@@ -43,15 +43,26 @@
     '[data-testid^="conversation-turn-"][data-is-streaming="true"]'
   ].join(",");
 
-  function visibleControl(selector) {
+  function isTaskStop(element) {
+    const label = element.getAttribute("aria-label") || element.getAttribute("title") || element.textContent;
+    return /^(?:(?:stop|cancel) (?:task|run)|(?:detener|cancelar|parar) (?:la )?(?:tarea|ejecución)|stop|detener|parar)$/i.test(label?.trim());
+  }
+
+  function visibleControl(selector, filter) {
     for (const element of document.querySelectorAll(selector)) {
       if (!element.isConnected || element.hidden ||
           element.closest('[hidden], [aria-hidden="true"]')) continue;
+      if (filter && !filter(element)) continue;
       const style = getComputedStyle(element);
       if (style.display !== "none" && style.visibility !== "hidden" &&
           element.getClientRects().length > 0) return element;
     }
     return null;
+  }
+
+  function activeStopControl() {
+    return visibleControl(STOP_SELECTOR) || (core.parseRoute(location.href)?.task &&
+      visibleControl('button, [role="button"]', isTaskStop));
   }
 
   function latestAssistantId() {
@@ -82,7 +93,7 @@
 
   function scan() {
     const now = Date.now();
-    const active = Boolean(visibleControl(STOP_SELECTOR) || visibleControl(STREAM_SELECTOR));
+    const active = Boolean(activeStopControl() || visibleControl(STREAM_SELECTOR));
     // Only inspect message IDs at turn boundaries.
     const snapshot = {
       active, now,
@@ -114,8 +125,10 @@
 
   // Distinguish the user's explicit Stop action from natural completion.
   document.addEventListener("click", event => {
-    const target = event.target instanceof Element ? event.target.closest(STOP_SELECTOR) : null;
-    if (target && visibleControl(STOP_SELECTOR)) {
+    if (!(event.target instanceof Element)) return;
+    const target = event.target.closest(STOP_SELECTOR);
+    const button = core.parseRoute(location.href)?.task && event.target.closest('button, [role="button"]');
+    if ((target || (button && isTaskStop(button))) && activeStopControl()) {
       tracker.cancel();
       setWake(undefined);
       queueScan();
@@ -127,7 +140,7 @@
     childList: true,
     subtree: true,
     attributes: true,
-    attributeFilter: ["data-is-streaming", "data-testid", "aria-label", "aria-hidden", "hidden", "class", "style"]
+    attributeFilter: ["title", "data-is-streaming", "data-testid", "aria-label", "aria-hidden", "hidden", "class", "style"]
   });
   document.addEventListener("visibilitychange", queueScan);
   window.addEventListener("focus", queueScan);

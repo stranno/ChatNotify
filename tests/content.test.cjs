@@ -12,6 +12,7 @@ function harness() {
   let nextTimer = 0;
   let observerCallback;
   let stop = null, streaming = false;
+  let taskButton;
   let assistantId = "reply-1";
   const timers = new Map(), events = {}, sent = [];
   class Element {
@@ -34,6 +35,7 @@ function harness() {
     documentElement: {},
     hasFocus: () => false,
     querySelectorAll(selector) {
+      if (selector.startsWith("button, ")) return taskButton ? [taskButton] : [];
       if (selector.includes("stop-button")) return stop ? [stop] : [];
       if (selector.includes("data-is-streaming")) return streaming ? [new Element()] : [];
       if (selector.includes("data-message-author-role")) return [new Element({ type: "assistant" })];
@@ -82,6 +84,11 @@ function harness() {
     sent, advance, changeStop, location,
     cancel() { events.click({ target: stop }); },
     mutate() { observerCallback([]); advance(100); },
+    task(label) {
+      taskButton = label ? Object.assign(new Element(), { textContent: label }) : null;
+      observerCallback([]);
+      advance(100);
+    },
     stream(value) { streaming = value; observerCallback([]); advance(100); },
     setAssistant(id) { assistantId = id; }
   };
@@ -155,4 +162,18 @@ test("streaming bridges a long gap in the stop control and works on its own", ()
   h.stream(false);
   h.advance(core.GRACE_MS);
   assert.equal(h.sent.length, 2);
+});
+
+test("text-only task controls are scoped to individual Codex tasks", () => {
+  const h = harness();
+  for (const [path, label] of [["/c/abc", "Cancel task"], ["/codex/tasks/t1", "Cancel"],
+    ["/codex/tasks/t1", "Cancelar tarea"]]) {
+    h.location.href = "https://chatgpt.com" + path;
+    h.task(label);
+    h.advance(40000);
+    h.task(null);
+    h.advance(core.GRACE_MS);
+  }
+  assert.equal(h.sent.length, 1);
+  assert.equal(h.sent[0].event.url, "https://chatgpt.com/codex/tasks/t1");
 });
