@@ -16,12 +16,12 @@ Deja la conversación abierta en Chrome o Edge y cambia de pestaña. ChatNotify 
 
 ## Instalación
 
-1. Descarga [ChatNotify-v0.2.0.zip](https://github.com/stranno/ChatNotify/releases/download/v0.2.0/ChatNotify-v0.2.0.zip) y descomprímelo en una carpeta permanente.
+1. Descarga [ChatNotify-v0.2.1.zip](https://github.com/stranno/ChatNotify/releases/download/v0.2.1/ChatNotify-v0.2.1.zip) y descomprímelo en una carpeta permanente.
 2. Abre `chrome://extensions` o `edge://extensions` y activa el **Modo de desarrollador**.
 3. Pulsa **Cargar descomprimida** y selecciona la carpeta que contiene `manifest.json`.
 4. Abre ChatNotify desde el menú de extensiones y configura Telegram. Recarga las pestañas de ChatGPT o Codex que ya estuvieran abiertas.
 
-**¿Actualizas desde la 0.1.0?** Descomprime los archivos nuevos en la misma carpeta, pulsa **Recargar** en la ficha de la extensión y actualiza las pestañas. Mantener la carpeta ayuda a conservar la configuración.
+**¿Actualizas desde una versión anterior?** Descomprime los archivos nuevos en la misma carpeta, pulsa **Recargar** en la ficha de la extensión y actualiza las pestañas. Mantener la carpeta ayuda a conservar la configuración.
 
 Necesitas Chromium 102 o posterior con soporte para Manifest V3. La interfaz de la extensión está en inglés. No necesitas servidor, clave de la API de OpenAI ni compilar el proyecto.
 

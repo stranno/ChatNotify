@@ -16,12 +16,12 @@ Leave the conversation open in Chrome or Edge and switch to another tab. ChatNot
 
 ## Installation
 
-1. Download [ChatNotify-v0.2.0.zip](https://github.com/stranno/ChatNotify/releases/download/v0.2.0/ChatNotify-v0.2.0.zip) and extract it to a permanent folder.
+1. Download [ChatNotify-v0.2.1.zip](https://github.com/stranno/ChatNotify/releases/download/v0.2.1/ChatNotify-v0.2.1.zip) and extract it to a permanent folder.
 2. Open `chrome://extensions` or `edge://extensions` and enable **Developer mode**.
 3. Choose **Load unpacked** and select the folder containing `manifest.json`.
 4. Click ChatNotify in the extensions menu and set up Telegram. Refresh any open ChatGPT or Codex tabs.
 
-**Updating from 0.1.0?** Extract the new files into the same folder, click **Reload** on the extension card and refresh your tabs. Keeping the same folder helps preserve your settings.
+**Updating from an earlier version?** Extract the new files into the same folder, click **Reload** on the extension card and refresh your tabs. Keeping the same folder helps preserve your settings.
 
 Requires Chromium 102 or later with Manifest V3 support. The extension interface is in English. No server, OpenAI API key or build step is required.
 

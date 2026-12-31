@@ -22,6 +22,7 @@ body { margin: 0; background: var(--canvas); color: var(--ink); }
 main { width: min(100% - 32px, 620px); margin: 44px auto; }
 header { margin-bottom: 24px; }
 h1 { margin: 0; font-size: 30px; letter-spacing: -.04em; }
+h1 img { vertical-align: middle; margin-right: 10px; }
 h1 small { font-size: 12px; font-weight: normal; color: var(--muted); letter-spacing: 0; }
 header p { color: var(--muted); margin: 5px 0 0; }
 section { border: 1px solid var(--border); border-radius: 12px; padding: 21px; margin-bottom: 16px; background: var(--surface); }

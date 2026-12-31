@@ -1,13 +1,17 @@
 {
   "manifest_version": 3,
   "name": "ChatNotify",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Get a Telegram notification when a ChatGPT response or Codex web task finishes.",
   "minimum_chrome_version": "102",
   "permissions": ["storage"],
   "host_permissions": ["https://api.telegram.org/*"],
   "background": { "service_worker": "background.js" },
-  "action": { "default_title": "ChatNotify — settings" },
+  "icons": { "16": "icons/16.png", "32": "icons/32.png", "48": "icons/48.png", "64": "icons/64.png", "128": "icons/128.png" },
+  "action": {
+    "default_title": "ChatNotify — settings",
+    "default_icon": { "16": "icons/16.png", "20": "icons/20.png", "24": "icons/24.png", "32": "icons/32.png", "40": "icons/40.png", "48": "icons/48.png" }
+  },
   "options_ui": { "page": "options.html", "open_in_tab": true },
   "content_scripts": [
     {

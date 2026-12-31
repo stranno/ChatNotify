@@ -21,6 +21,6 @@ jobs:
           version=$(node -p "require('./manifest.json').version")
           test "$GITHUB_REF_NAME" = "v$version"
           file="ChatNotify-v$version.zip"
-          git archive --format=zip -o "$file" HEAD manifest.json background.js core.js content.js options.css options.html options.js
+          git archive --format=zip -o "$file" HEAD manifest.json background.js core.js content.js options.css options.html options.js icons
           unzip -t "$file"
           gh release upload "$GITHUB_REF_NAME" "$file"
