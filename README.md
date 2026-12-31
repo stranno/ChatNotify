@@ -1,93 +1,68 @@
-# ChatNotify
+<p align="center"><img src="./docs/icon.svg" width="104" height="104" alt="ChatNotify"></p>
 
-A lightweight Chrome and Edge extension that sends a Telegram notification when a ChatGPT response finishes.
+<h1 align="center">ChatNotify</h1>
 
-Useful for long-running conversations, research and coding tasks: leave ChatGPT open, switch to something else, and get notified when the answer is ready.
+<p align="center">Get a Telegram alert when a ChatGPT response or a Codex web task finishes.</p>
 
-No server, OpenAI API key, build step or external dependencies are required.
+<p align="center"><strong>✓ English</strong> &nbsp; <a href="./README.es.md"><img src="./docs/es.svg" alt="Leer en español" align="middle"></a></p>
 
-## Features
+<p align="center">
+  <a href="https://github.com/stranno/ChatNotify/releases/latest"><strong>↓ Download extension</strong></a>
+  &nbsp; · &nbsp; <a href="#installation">Installation</a>
+  &nbsp; · &nbsp; <a href="#troubleshooting">Troubleshooting</a>
+</p>
 
-- Telegram notifications with the conversation title, generation duration and a direct link.
-- Configurable minimum response time (30 seconds by default).
-- Optional notifications only when the ChatGPT tab is not focused.
-- Duplicate notification protection and explicit cancellation detection.
-- Local bot configuration, test notifications and last-delivery status.
-- Lightweight Manifest V3 extension using a DOM observer instead of continuous polling.
+Leave the conversation open in Chrome or Edge and switch to another tab. ChatNotify can send the title, elapsed time and a button that takes you back to the conversation. **Codex web support is experimental** and covers individual `chatgpt.com/codex/tasks/…` pages.
 
 ## Installation
 
-1. Download `ChatNotify-v0.1.0.zip` from the [latest release](https://github.com/stranno/ChatNotify/releases/latest) and extract it. Alternatively, clone this repository.
-2. Open `chrome://extensions` in Google Chrome or `edge://extensions` in Microsoft Edge.
-3. Enable **Developer mode** and select **Load unpacked**.
-4. Choose the extracted folder containing `manifest.json`.
-5. Open ChatNotify from the extensions menu and configure your Telegram bot.
-6. Reload any ChatGPT tabs that were already open.
+1. Download [ChatNotify-v0.2.0.zip](https://github.com/stranno/ChatNotify/releases/download/v0.2.0/ChatNotify-v0.2.0.zip) and extract it to a permanent folder.
+2. Open `chrome://extensions` or `edge://extensions` and enable **Developer mode**.
+3. Choose **Load unpacked** and select the folder containing `manifest.json`.
+4. Click ChatNotify in the extensions menu and set up Telegram. Refresh any open ChatGPT or Codex tabs.
 
-There is nothing to compile. The extension requires a Manifest V3-compatible browser (Chromium 102 or newer).
+**Updating from 0.1.0?** Extract the new files into the same folder, click **Reload** on the extension card and refresh your tabs. Keeping the same folder helps preserve your settings.
 
-## Telegram setup
+Requires Chromium 102 or later with Manifest V3 support. The extension interface is in English. No server, OpenAI API key or build step is required.
 
-1. Create a bot with [@BotFather](https://t.me/BotFather), or reuse an existing bot.
-2. For private messages, open a conversation with the bot and send `/start`. For a channel, add the bot as an administrator with permission to post messages.
-3. Enter the bot token and the destination's exact Bot API chat ID in ChatNotify.
-4. Select **Save & send test**. A confirmation message should appear in Telegram.
+## Connect Telegram
 
-### Chat IDs
+1. Create a bot with [@BotFather](https://t.me/BotFather). For a private chat, open the bot and send `/start`. For a group, add the bot. For a channel, grant it permission to post as an administrator.
+2. Enter the **Bot token** and **Chat ID** in ChatNotify. Use the exact Bot API ID, including its sign.
+3. Click **Save & send test**. This checks Telegram delivery even when automatic alerts are disabled.
 
 | Destination | Example |
 | --- | --- |
-| Private conversation | `123456789` |
+| Private chat | `123456789` |
 | Basic group | `-123456789` |
 | Channel or supergroup | `-1001234567890` |
 | Public channel | `@my_channel` |
 
-For numeric IDs, use the exact Bot API ID, including its sign. Do not add a prefix to an ID that is already in Bot API format.
+For a private channel link like `https://t.me/c/1234567890/42`, the middle number is the channel ID. The [Bot API conversion](https://core.telegram.org/api/bots/ids) is `-(1000000000000 + channel_id)`, giving `-1001234567890`. Apply it only to the raw channel ID.
 
-For a private channel, copy a message link such as `https://t.me/c/1234567890/42`. The middle number is the channel's MTProto ID. Convert it to a Bot API ID with `-(1000000000000 + channel_id)`, as described in the [official Telegram documentation](https://core.telegram.org/api/bots/ids).
+## Check automatic alerts
 
-If Telegram returns `400: Bad Request: chat not found`, check the destination ID, bot membership and that the token belongs to the intended bot.
+Notifications are enabled by default for runs lasting **30 seconds or longer**, even in the foreground. Title and link are included by default. Turn on **Notify only when ChatGPT is not focused** to silence alerts while you are viewing the tab.
 
-## Settings
+For a quick check, set **Minimum response time** to `0`, leave the focus filter off and save. Start a short response or open a running Codex task. Keep that tab open. ChatNotify waits five seconds after the last visible stop control or streaming marker disappears. This wait is excluded from the duration, which starts when ChatNotify first detects activity.
 
-| Setting | Default |
+## Troubleshooting
+
+| Symptom | What to check |
 | --- | --- |
-| Enable notifications | On |
-| Minimum response time | 30 seconds |
-| Notify only when ChatGPT is not focused | Off |
-| Include conversation title | On |
-| Include direct conversation link | On |
+| Telegram says `chat not found` | Check the ID, bot membership, posting permissions and whether you sent `/start` to the correct bot. |
+| The test works but automatic alerts do not | Refresh the task tab after installation. Check the duration and focus filters. Reopen settings to see **Last Telegram request**. |
+| The alert is early or late | Tool pauses can hide activity markers. Background tabs can also be throttled. Keep one tab per task to avoid duplicates when there is no new message ID. |
+| Delivery is unknown | Check Telegram before sending a test. ChatNotify avoids automatic retries because Telegram may have accepted the message. |
 
-For occasional long-running responses, enable the focus filter and keep the minimum time at 30 seconds or higher. Set it to zero temporarily to test with a short conversation.
+Clicking a recognized stop control cancels the alert. Closing, reloading or leaving the conversation can interrupt detection. An alert means activity ended, even if the task failed. Website changes can affect detection. Desktop apps and the CLI are outside the extension’s scope.
 
-## Privacy and permissions
+## Privacy and development
 
-The extension uses local browser storage for its bot token, chat ID and preferences. Storage access is restricted to privileged extension contexts; credentials are not synchronized or transmitted to ChatGPT. They are not encrypted at rest.
+ChatNotify watches interface changes on `https://chatgpt.com/*` without polling. Each eligible alert makes one request to `https://api.telegram.org/*`. Prompts and response bodies are excluded. Titles and links can reveal sensitive details to everyone in the destination chat. Disable either field in settings.
 
-When an alert is sent, the extension contacts only the Telegram Bot API. A notification includes its duration and, if enabled, the conversation title and link. The actual prompts and response text are not included. Anyone with access to the destination chat can see the fields sent there.
+The `storage` permission keeps the token, chat ID, preferences, recent notification IDs and delivery status locally. Access is restricted to privileged extension contexts. Credentials are neither synced nor encrypted at rest. Never share your token.
 
-- `storage`: save the configuration, recent notification identifiers and delivery status.
-- `https://chatgpt.com/*`: observe response generation in the ChatGPT web interface.
-- `https://api.telegram.org/*`: deliver messages directly to Telegram.
+Run `node --test` from the repository root with Node.js 22 or later. No dependencies are required.
 
-Never share or commit your bot token.
-
-## Limitations
-
-ChatNotify detects changes in the ChatGPT web interface rather than using an official response-completion API. A short settling period reduces false alerts during temporary UI transitions; changes to the site may require updates.
-
-The browser and conversation tab must remain open and active enough for the extension to run. Closing, reloading or navigating away from a generating conversation can prevent its final notification. Browser background throttling may delay alerts.
-
-Telegram delivery errors are shown in the settings page. Failed or ambiguous requests are not retried automatically to avoid duplicate messages.
-
-ChatNotify is an independent project and is not affiliated with OpenAI or Telegram.
-
-## Development
-
-All source files are plain JavaScript, HTML and CSS. No package installation is necessary.
-
-To run the automated tests with Node.js:
-
-```sh
-node --test
-```
+ChatNotify is independent of OpenAI and Telegram.

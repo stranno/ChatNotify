@@ -20,6 +20,8 @@
       const url = new URL(rawUrl);
       if (url.origin !== "https://chatgpt.com") return null;
       const path = url.pathname.replace(/\/+$/, "") || "/";
+      const task = /^\/codex\/tasks\/([A-Za-z0-9_-]+)$/.exec(path);
+      if (task) return { path, conversationId: "codex:" + task[1], link: url.origin + path, task: true };
       // Includes ordinary conversations and conversations inside GPTs/projects.
       const match = /(?:^|\/)c\/([A-Za-z0-9_-]+)$/.exec(path);
       return {
@@ -69,14 +71,14 @@
 
   function buildTelegramPayload(config, notification) {
     const test = notification.test === true;
+    const route = parseRoute(notification.url);
     const lines = test
       ? ["✅ ChatNotify — test successful", "Telegram notifications are configured."]
-      : ["✅ ChatGPT — Response completed"];
+      : [route?.task ? "✅ Codex — Task finished" : "✅ ChatGPT — Response completed"];
     if (!test) {
       if (config.includeTitle && notification.title) lines.push(notification.title);
       lines.push(`⏱️ Duration: ${formatDuration(notification.durationMs)}`);
     }
-    const route = parseRoute(notification.url);
     const body = {
       chat_id: config.chatId,
       text: lines.join("\n"),
@@ -84,7 +86,7 @@
     };
     if (!test && config.includeLink && route?.link) {
       body.reply_markup = { inline_keyboard: [[{
-        text: "Open conversation",
+        text: route.task ? "Open task" : "Open conversation",
         url: route.link
       }]] };
     }
@@ -149,7 +151,8 @@
       if (previousRoute && previousRoute.path !== route.path) {
         const sameConversation = previousRoute.conversationId &&
           previousRoute.conversationId === route.conversationId;
-        const assignedConversation = !previousRoute.conversationId && route.conversationId;
+        const assignedConversation = !previousRoute.conversationId && route.conversationId &&
+          (route.task ? previousRoute.path === "/codex" : !previousRoute.path.startsWith("/codex"));
         if (!sameConversation && !assignedConversation) reset();
       }
       previousRoute = route;
@@ -158,7 +161,10 @@
         return {};
       }
       if (active) {
-        if (!run) run = { runId: makeId(), startedAt: now, endedAt: null };
+        if (!run) {
+          run = { runId: makeId(), startedAt: now, endedAt: null,
+            previousId: snapshot.previousId || "" };
+        }
         run.endedAt = null;
         return {};
       }
@@ -166,9 +172,12 @@
       if (run.endedAt === null) run.endedAt = now;
       const wakeAt = run.endedAt + graceMs;
       if (now < wakeAt) return { wakeAt };
+      // Some agent turns leave the previous message mounted throughout.
+      // An unchanged ID belongs to that earlier turn, so use run-level dedupe.
+      const id = snapshot.assistantId;
       const completion = {
         runId: run.runId,
-        assistantId: snapshot.assistantId || "",
+        assistantId: id && id !== run.previousId ? id : "",
         durationMs: Math.max(0, run.endedAt - run.startedAt),
         url,
         title: cleanTitle(snapshot.title),

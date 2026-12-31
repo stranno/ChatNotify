@@ -57,7 +57,13 @@ async function sendTelegram(config, event) {
         : "Could not connect to Telegram. Check your connection.");
     }
     let body;
-    try { body = await response.json(); } catch { /* non-JSON upstream error */ }
+    try {
+      body = await response.json();
+    } catch {
+      if (response.ok || controller.signal.aborted) {
+        throw new Error("Telegram response incomplete. Delivery is unknown.");
+      }
+    }
     if (!response.ok || body?.ok !== true) throw new Error(safeTelegramError(body, response.status));
   } finally {
     clearTimeout(timer);
@@ -68,7 +74,7 @@ async function reserveNotification(key) {
   const now = Date.now();
   const data = await chrome.storage.local.get(DEDUPE_KEY);
   const recent = (Array.isArray(data[DEDUPE_KEY]) ? data[DEDUPE_KEY] : [])
-    .filter(item => typeof item.key === "string" && item.at > now - DEDUPE_AGE);
+    .filter(item => typeof item?.key === "string" && item.at > now - DEDUPE_AGE);
   if (recent.some(item => item.key === key)) return false;
   recent.push({ key, at: now });
   await chrome.storage.local.set({ [DEDUPE_KEY]: recent.slice(-DEDUPE_MAX) });

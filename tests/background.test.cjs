@@ -94,3 +94,14 @@ test("Telegram errors are surfaced and never leak a token", async () => {
   assert.ok(!result.error.includes("123:FAKE_test"));
   assert.equal(h.store.lastStatus.kind, "error");
 });
+
+test("an unreadable success response is ambiguous and never retried", async () => {
+  const h = harness(async () => ({
+    ok: true, status: 200, json: async () => { throw new Error("truncated"); }
+  }));
+  await h.send("saveConfig", { config });
+  const result = await h.send("completed", { event }, h.tab);
+  assert.match(result.error, /Delivery is unknown/);
+  assert.equal((await h.send("completed", { event }, h.tab)).duplicate, true);
+  assert.equal(h.requests.length, 1);
+});

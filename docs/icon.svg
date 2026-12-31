@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 128 128">
+  <title>ChatNotify</title>
+  <defs>
+    <linearGradient id="glass" x2="0.7" y2="1">
+      <stop stop-color="#184766"/>
+      <stop offset="1" stop-color="#081d36"/>
+    </linearGradient>
+  </defs>
+  <rect x="1" y="1" width="126" height="126" rx="29" fill="url(#glass)" stroke="#38728c" stroke-width="2"/>
+  <path d="M37 29h54a16 16 0 0 1 16 16v30a16 16 0 0 1-16 16H57l-23 16V91a16 16 0 0 1-13-16V45a16 16 0 0 1 16-16Z" fill="#ecfaff"/>
+  <path d="m43 60 14 14 26-29" fill="none" stroke="#067782" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="99" cy="31" r="13" fill="#56f0c1" stroke="#10344e" stroke-width="5"/>
+</svg>
