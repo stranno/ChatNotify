@@ -1,0 +1,26 @@
+name: Package release
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: write
+
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: node --test
+      - name: Attach the unpacked extension
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version=$(node -p "require('./manifest.json').version")
+          test "$GITHUB_REF_NAME" = "v$version"
+          file="ChatNotify-v$version.zip"
+          git archive --format=zip -o "$file" HEAD manifest.json background.js core.js content.js options.css options.html options.js
+          unzip -t "$file"
+          gh release upload "$GITHUB_REF_NAME" "$file"
