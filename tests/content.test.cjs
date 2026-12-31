@@ -11,7 +11,7 @@ function harness() {
   let now = 0;
   let nextTimer = 0;
   let observerCallback;
-  let stop = null;
+  let stop = null, streaming = false;
   let assistantId = "reply-1";
   const timers = new Map(), events = {}, sent = [];
   class Element {
@@ -35,6 +35,7 @@ function harness() {
     hasFocus: () => false,
     querySelectorAll(selector) {
       if (selector.includes("stop-button")) return stop ? [stop] : [];
+      if (selector.includes("data-is-streaming")) return streaming ? [new Element()] : [];
       if (selector.includes("data-message-author-role")) return [new Element({ type: "assistant" })];
       throw new Error("Unexpected selector " + selector);
     },
@@ -81,6 +82,7 @@ function harness() {
     sent, advance, changeStop, location,
     cancel() { events.click({ target: stop }); },
     mutate() { observerCallback([]); advance(100); },
+    stream(value) { streaming = value; observerCallback([]); advance(100); },
     setAssistant(id) { assistantId = id; }
   };
 }
@@ -137,4 +139,20 @@ test("an unchanged assistant ID cannot suppress the next agent turn", () => {
   h.advance(core.GRACE_MS);
   assert.equal(h.sent[0].event.assistantId, "");
   assert.equal(core.dedupeKey(h.sent[0].event), "run:run-1");
+});
+
+test("streaming bridges a long gap in the stop control and works on its own", () => {
+  const h = harness();
+  h.changeStop(true);
+  h.stream(true);
+  h.changeStop(false);
+  h.advance(60000);
+  assert.equal(h.sent.length, 0);
+  h.stream(false);
+  h.advance(core.GRACE_MS);
+  h.stream(true);
+  h.advance(40000);
+  h.stream(false);
+  h.advance(core.GRACE_MS);
+  assert.equal(h.sent.length, 2);
 });

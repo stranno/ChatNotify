@@ -130,3 +130,16 @@ test("Telegram payload contains no credentials or message content, link is canon
   assert.equal(privatePayload.reply_markup, undefined);
   assert.equal(core.buildTelegramPayload(config, { test: true }).reply_markup, undefined);
 });
+
+test("Codex tasks use canonical links and distinct keys across tasks and chats", () => {
+  const task = "https://chatgpt.com/codex/tasks/abc-123";
+  const event = { url: task + "/?token=private#diff", assistantId: "reply", durationMs: 30000 };
+  const payload = core.buildTelegramPayload(core.DEFAULTS, event);
+  assert.equal(payload.reply_markup.inline_keyboard[0][0].url, task);
+  assert.match(payload.text, /Codex/);
+  assert.notEqual(core.dedupeKey(event), core.dedupeKey({ ...event, url }));
+  const t = tracker();
+  t.observe(snap(true, 0, { url: task }));
+  t.observe(snap(false, 60000, { url: task + "2" }));
+  assert.deepEqual(t.observe(snap(false, 70000, { url: task + "2" })), {});
+});
