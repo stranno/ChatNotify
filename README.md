@@ -14,9 +14,11 @@
 
 Leave the conversation open in Chrome or Edge and switch to another tab. ChatNotify can send the title, elapsed time and a button that takes you back to the conversation. **Codex web support is experimental** and covers individual `chatgpt.com/codex/tasks/…` pages.
 
+🟢 **ChatGPT** uses a green button. 🔵 **Codex** uses a blue one. The chat title appears on its own line above the duration. Button colors depend on your Telegram client. For separate GitHub Actions alerts, see the [optional workflow example](./examples/telegram-actions.yml).
+
 ## Installation
 
-1. Download [ChatNotify-v0.2.1.zip](https://github.com/stranno/ChatNotify/releases/download/v0.2.1/ChatNotify-v0.2.1.zip) and extract it to a permanent folder.
+1. Download [ChatNotify-v0.2.2.zip](https://github.com/stranno/ChatNotify/releases/download/v0.2.2/ChatNotify-v0.2.2.zip) and extract it to a permanent folder.
 2. Open `chrome://extensions` or `edge://extensions` and enable **Developer mode**.
 3. Choose **Load unpacked** and select the folder containing `manifest.json`.
 4. Click ChatNotify in the extensions menu and set up Telegram. Refresh any open ChatGPT or Codex tabs.

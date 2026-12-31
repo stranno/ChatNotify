@@ -14,9 +14,11 @@
 
 Deja la conversación abierta en Chrome o Edge y cambia de pestaña. ChatNotify puede enviarte el título, la duración y un botón para volver a la conversación. **La compatibilidad con Codex web es experimental** y cubre las páginas individuales de tareas en `chatgpt.com/codex/tasks/…`.
 
+🟢 **ChatGPT** lleva un botón verde y 🔵 **Codex**, uno azul. El nombre del chat aparece en una línea propia sobre la duración. El color de los botones depende del cliente de Telegram. Para los avisos independientes de GitHub Actions, consulta la [plantilla opcional](./examples/telegram-actions.yml).
+
 ## Instalación
 
-1. Descarga [ChatNotify-v0.2.1.zip](https://github.com/stranno/ChatNotify/releases/download/v0.2.1/ChatNotify-v0.2.1.zip) y descomprímelo en una carpeta permanente.
+1. Descarga [ChatNotify-v0.2.2.zip](https://github.com/stranno/ChatNotify/releases/download/v0.2.2/ChatNotify-v0.2.2.zip) y descomprímelo en una carpeta permanente.
 2. Abre `chrome://extensions` o `edge://extensions` y activa el **Modo de desarrollador**.
 3. Pulsa **Cargar descomprimida** y selecciona la carpeta que contiene `manifest.json`.
 4. Abre ChatNotify desde el menú de extensiones y configura Telegram. Recarga las pestañas de ChatGPT o Codex que ya estuvieran abiertas.

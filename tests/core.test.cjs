@@ -143,3 +143,23 @@ test("Codex tasks use canonical links and distinct keys across tasks and chats",
   t.observe(snap(false, 60000, { url: task + "2" }));
   assert.deepEqual(t.observe(snap(false, 70000, { url: task + "2" })), {});
 });
+
+for (const [service, marker, status, style, link, label] of [
+  ["ChatGPT", "🟢", "Response completed", "success", url, "Open conversation"],
+  ["Codex", "🔵", "Task completed", "primary", "https://chatgpt.com/codex/tasks/task_1", "Open task"]
+]) {
+  test(service + " keeps the exact title and styles only the service name and button", () => {
+    const title = "Revisión 🧪 <b>HTML</b> & _Markdown_";
+    const event = { title, url: link, durationMs: 154000 };
+    const body = core.buildTelegramPayload(core.DEFAULTS, event);
+    const heading = marker + " " + service + " · " + status;
+    assert.equal(body.text, heading + "\n\n" + title + "\n\n⏱️ 2m 34s");
+    assert.equal(body.parse_mode, undefined);
+    const [entity] = body.entities;
+    assert.equal(entity.type, "bold");
+    assert.equal(body.text.slice(entity.offset, entity.offset + entity.length), service);
+    assert.deepEqual(body.reply_markup.inline_keyboard, [[{ text: label, url: link, style }]]);
+    const hidden = core.buildTelegramPayload({ ...core.DEFAULTS, includeTitle: false }, event);
+    assert.equal(hidden.text, heading + "\n\n⏱️ 2m 34s");
+  });
+}

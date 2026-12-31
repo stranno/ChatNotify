@@ -1,0 +1,40 @@
+# Copy to .github/workflows/ and replace Build with the source workflow name.
+# Set TELEGRAM_BOT_TOKEN and TELEGRAM_CHAT_ID as repository secrets.
+name: Telegram build alerts
+on:
+  workflow_run:
+    workflows: [Build]
+    types: [completed]
+
+permissions: {}
+
+jobs:
+  notify:
+    if: github.event.workflow_run.conclusion == 'success' || github.event.workflow_run.conclusion == 'failure'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Send build result
+        env:
+          BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: |
+          set -euo pipefail
+          payload=$(jq -c --arg chat "$CHAT_ID" '
+            .workflow_run as $run |
+            ($run.conclusion == "success") as $ok |
+            (($run.updated_at | fromdateiso8601) - ($run.run_started_at | fromdateiso8601)) as $seconds |
+            {
+              chat_id: $chat,
+              text: ((if $ok then "🟣 GitHub Actions · Build successful" else "🔴 GitHub Actions · Build failed" end)
+                + "\n\n" + .repository.full_name + " · " + $run.name + " #" + ($run.run_number | tostring)
+                + "\n\n⏱️ " + (($seconds / 60 | floor) | tostring) + "m " + (($seconds % 60) | tostring) + "s"),
+              entities: [{type: "bold", offset: 3, length: 14}],
+              link_preview_options: {is_disabled: true},
+              reply_markup: {inline_keyboard: [[{
+                text: (if $ok then "View workflow" else "View logs" end),
+                style: (if $ok then "success" else "danger" end),
+                url: $run.html_url
+              }]]}
+            }' "$GITHUB_EVENT_PATH")
+          curl --silent --show-error --fail --max-time 15 --json "$payload" \
+            "https://api.telegram.org/bot$BOT_TOKEN/sendMessage" | jq -e '.ok == true' >/dev/null

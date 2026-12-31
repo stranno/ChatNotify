@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "ChatNotify",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "description": "Get a Telegram notification when a ChatGPT response or Codex web task finishes.",
   "minimum_chrome_version": "102",
   "permissions": ["storage"],

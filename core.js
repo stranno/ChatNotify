@@ -72,21 +72,30 @@
   function buildTelegramPayload(config, notification) {
     const test = notification.test === true;
     const route = parseRoute(notification.url);
-    const lines = test
-      ? ["✅ ChatNotify — test successful", "Telegram notifications are configured."]
-      : [route?.task ? "✅ Codex — Task finished" : "✅ ChatGPT — Response completed"];
-    if (!test) {
+    const [marker, service, status] = test
+      ? ["✅", "ChatNotify", "Test successful"]
+      : route?.task
+        ? ["🔵", "Codex", "Task completed"]
+        : ["🟢", "ChatGPT", "Response completed"];
+    const prefix = marker + " ";
+    const lines = [prefix + service + " · " + status];
+    if (test) {
+      lines.push("Telegram notifications are configured.");
+    } else {
       if (config.includeTitle && notification.title) lines.push(notification.title);
-      lines.push(`⏱️ Duration: ${formatDuration(notification.durationMs)}`);
+      lines.push(`⏱️ ${formatDuration(notification.durationMs)}`);
     }
     const body = {
       chat_id: config.chatId,
-      text: lines.join("\n"),
+      text: lines.join("\n\n"),
+      // Telegram entity offsets use UTF-16 code units, just like JS string lengths.
+      entities: [{ type: "bold", offset: prefix.length, length: service.length }],
       link_preview_options: { is_disabled: true }
     };
     if (!test && config.includeLink && route?.link) {
       body.reply_markup = { inline_keyboard: [[{
         text: route.task ? "Open task" : "Open conversation",
+        style: route.task ? "primary" : "success",
         url: route.link
       }]] };
     }
